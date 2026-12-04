@@ -7,8 +7,8 @@
  */
 window.WEDDING_CONFIG = {
   couple: {
-    groom: "[Groom's Name]",
-    bride: "[Bride's Name]",
+    groom: "Masoom Zaid",
+    bride: "Afreen Khan",
     // Optional. Leave "" to hide. e.g. "Son of Mr. & Mrs. ..."
     groomParents: "",
     brideParents: "",
@@ -16,8 +16,8 @@ window.WEDDING_CONFIG = {
 
   // Month: a name ("February") or number (2). Year: four digits (2027).
   date: {
-    month: "[MONTH]",
-    year: "[YEAR]",
+    month: "December",
+    year: "2026",
   },
 
   // All event times are local to this UTC offset (India Standard Time).
@@ -32,7 +32,7 @@ window.WEDDING_CONFIG = {
       arabic: "نِكَاح",
       day: 19,
       // 24-hour "HH:MM". Leave "" if not yet decided — the time row is then hidden.
-      time: "",
+      time: "20:00",
       durationHours: 2,
     },
     {
