@@ -156,7 +156,7 @@
   $("#eventsGrid").innerHTML = C.events.map((ev, i) => `
     <article class="event reveal" style="--i:${i}">
       <div class="pattern-overlay" aria-hidden="true"></div>
-      <p class="event__num">Event ${esc(ev.number)}</p>
+      ${C.events.length > 1 ? `<p class="event__num">Event ${esc(ev.number)}</p>` : ""}
       <p class="event__arabic" lang="ar" dir="rtl">${esc(ev.arabic)}</p>
       <h3 class="event__title">${esc(ev.title)}</h3>
       <p class="event__subtitle">${esc(ev.subtitle)}</p>
@@ -191,7 +191,7 @@
     const diff = targetDate.getTime() - Date.now();
     if (diff <= 0) {
       Object.values(nums).forEach((el) => { el.textContent = "00"; });
-      $("#countdownNote").textContent = "Alhamdulillah — the celebrations have begun.";
+      $("#countdownNote").textContent = "Alhamdulillah — the celebration has begun.";
       return false;
     }
     const s = Math.floor(diff / 1000);

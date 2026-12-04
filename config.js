@@ -25,29 +25,19 @@ window.WEDDING_CONFIG = {
 
   events: [
     {
-      id: "nikah",
-      number: "01",
-      title: "Nikah",
-      subtitle: "The Marriage Ceremony",
-      arabic: "نِكَاح",
-      day: 19,
-      // 24-hour "HH:MM". Leave "" if not yet decided — the time row is then hidden.
-      time: "20:00",
-      durationHours: 2,
-    },
-    {
       id: "walima",
-      number: "02",
-      title: "Barat & Walima",
+      number: "01",
+      title: "Walima",
       subtitle: "Wedding Reception",
       arabic: "وَلِيمَة",
       day: 20,
+      // 24-hour "HH:MM". Leave "" if not yet decided — the time row is then hidden.
       time: "20:00",
       durationHours: 3,
     },
   ],
 
-  // Both events take place here.
+  // Walima venue.
   venue: {
     name: "Black Horse",
     address: "Vijay Chowk, Gorakhpur, Uttar Pradesh, India",
@@ -55,7 +45,7 @@ window.WEDDING_CONFIG = {
   },
 
   // Which event the countdown counts down to (an id from `events`).
-  countdownEvent: "nikah",
+  countdownEvent: "walima",
 
   music: {
     // Drop your nasheed / instrumental file here (MP3 recommended, ideally < 3 MB).
