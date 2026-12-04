@@ -3,9 +3,9 @@
    ═════════════════════════════════════════════════════════ */
 
 :root {
-  --emerald: #0D3028;
-  --emerald-2: #144236;
-  --emerald-deep: #071D18;
+  --emerald: #0E4A3B;
+  --emerald-2: #15624C;
+  --emerald-deep: #073326;
   --gold: #D4B477;
   --gold-light: #F0DFB2;
   --gold-dark: #9C7B3F;
@@ -74,7 +74,7 @@ button { font: inherit; cursor: pointer; }
   overflow-y: auto;
   background:
     radial-gradient(ellipse 80% 55% at 50% 32%, rgba(212, 180, 119, .16), transparent 70%),
-    radial-gradient(ellipse at 50% 40%, #17493C 0%, var(--emerald) 48%, #05150F 100%);
+    radial-gradient(ellipse at 50% 40%, #1F7259 0%, var(--emerald) 48%, #04241B 100%);
   transition: opacity 1s var(--ease), visibility 1s;
 }
 
@@ -235,7 +235,7 @@ button { font: inherit; cursor: pointer; }
   position: absolute;
   inset: 0;
   border-radius: 6px;
-  background: linear-gradient(160deg, #0F382E, #082520);
+  background: linear-gradient(160deg, #105241, #0A3A2E);
   border: 1px solid rgba(212, 180, 119, .55);
 }
 
@@ -282,7 +282,7 @@ button { font: inherit; cursor: pointer; }
   border-radius: 6px;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100L50 52L100 100M0 0L50 56L100 0' fill='none' stroke='%23D4B477' stroke-opacity='.7' stroke-width='.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat,
-    linear-gradient(170deg, #145041, #0C3229 70%);
+    linear-gradient(170deg, #1A6B54, #0E4A3B 70%);
   clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
 }
 
@@ -306,7 +306,7 @@ button { font: inherit; cursor: pointer; }
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   background:
     linear-gradient(180deg, rgba(212, 180, 119, .14), transparent 60%),
-    linear-gradient(160deg, #1A5646, #0E392F);
+    linear-gradient(160deg, #1E7258, #105241);
 }
 
 .envelope__seal {
@@ -320,10 +320,10 @@ button { font: inherit; cursor: pointer; }
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #1E5C4C, #082520 75%);
+  background: radial-gradient(circle at 35% 30%, #23795F, #0A3A2E 75%);
   box-shadow:
     0 0 0 1.5px var(--gold),
-    0 0 0 4px #0A2A22,
+    0 0 0 4px #0B3F31,
     0 0 0 5px rgba(212, 180, 119, .6),
     0 8px 18px rgba(0, 0, 0, .5),
     0 0 26px rgba(212, 180, 119, .3);
@@ -451,12 +451,12 @@ body.is-open .main { opacity: 1; }
 
 .section--emerald {
   color: var(--ivory);
-  background: radial-gradient(ellipse at 50% 0%, #17493C, var(--emerald) 55%, var(--emerald-deep));
+  background: radial-gradient(ellipse at 50% 0%, #1F7259, var(--emerald) 55%, var(--emerald-deep));
 }
 
 .section--dark {
   color: var(--ivory);
-  background: linear-gradient(180deg, var(--brown), #1B1714);
+  background: linear-gradient(180deg, #0A3A2E, #062A21);
 }
 
 .pattern-overlay {
@@ -560,7 +560,7 @@ body.is-open .main { opacity: 1; }
   background: var(--emerald);
   color: var(--ivory);
   border-color: rgba(212, 180, 119, .6);
-  box-shadow: 0 10px 24px rgba(13, 48, 40, .25);
+  box-shadow: 0 10px 24px rgba(14, 74, 59, .25);
 }
 .btn--emerald:hover { background: var(--emerald-2); }
 
@@ -619,8 +619,8 @@ body.is-open .hero__img { animation: kenburns 22s ease-out forwards; }
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(7, 29, 24, .55) 90%),
-    linear-gradient(180deg, rgba(7, 29, 24, .5) 0%, rgba(7, 29, 24, .05) 30%, rgba(7, 29, 24, .2) 70%, var(--emerald-deep) 100%);
+    radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(7, 51, 38, .55) 90%),
+    linear-gradient(180deg, rgba(7, 51, 38, .5) 0%, rgba(7, 51, 38, .05) 30%, rgba(7, 51, 38, .2) 70%, var(--emerald-deep) 100%);
 }
 
 .hero__frame {
@@ -630,7 +630,7 @@ body.is-open .hero__img { animation: kenburns 22s ease-out forwards; }
   color: var(--ivory);
   border: 1px solid rgba(212, 180, 119, .75);
   border-radius: 50% 50% 14px 14px / 210px 210px 14px 14px;
-  background: linear-gradient(180deg, rgba(7, 29, 24, .5), rgba(7, 29, 24, .62));
+  background: linear-gradient(180deg, rgba(7, 51, 38, .5), rgba(7, 51, 38, .62));
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   box-shadow: 0 30px 80px rgba(0, 0, 0, .35);
@@ -870,8 +870,8 @@ body.is-open .hero__scroll { animation: fadeIn 1.5s 2.4s both; }
   padding: clamp(72px, 16vw, 92px) clamp(22px, 6vw, 40px) 38px;
   color: var(--ivory);
   border-radius: 50% 50% 18px 18px / 170px 170px 18px 18px;
-  background: radial-gradient(ellipse at 50% 0%, #1A5244, var(--emerald) 60%, #0A271F);
-  box-shadow: 0 30px 60px rgba(13, 48, 40, .25);
+  background: radial-gradient(ellipse at 50% 0%, #1E7258, var(--emerald) 60%, #08392C);
+  box-shadow: 0 30px 60px rgba(14, 74, 59, .25);
   overflow: hidden;
   transition-delay: calc(var(--i, 0) * 140ms);
 }
@@ -994,7 +994,7 @@ body.is-open .hero__scroll { animation: fadeIn 1.5s 2.4s both; }
   padding: 0;
   border: 0;
   overflow: hidden;
-  background: #120F0D;
+  background: #052219;
   border-radius: 12px;
   aspect-ratio: 3 / 4;
   transition-delay: calc(var(--i, 0) * 110ms);
@@ -1109,7 +1109,7 @@ body.is-open .hero__scroll { animation: fadeIn 1.5s 2.4s both; }
   padding: 80px 20px calc(env(safe-area-inset-bottom) + 110px);
   text-align: center;
   color: var(--champagne);
-  background: radial-gradient(ellipse at 50% 0%, #144236, var(--emerald-deep) 70%);
+  background: radial-gradient(ellipse at 50% 0%, #15624C, var(--emerald-deep) 70%);
   overflow: hidden;
 }
 .footer > * { position: relative; }
@@ -1147,7 +1147,7 @@ body.is-open .hero__scroll { animation: fadeIn 1.5s 2.4s both; }
   border: 1px solid rgba(212, 180, 119, .8);
   border-radius: 50%;
   color: var(--gold);
-  background: rgba(7, 29, 24, .82);
+  background: rgba(7, 51, 38, .82);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
@@ -1206,7 +1206,7 @@ body.is-open .hero__scroll { animation: fadeIn 1.5s 2.4s both; }
   z-index: 80;
   display: grid;
   place-items: center;
-  background: rgba(5, 16, 13, .95);
+  background: rgba(4, 32, 24, .95);
   animation: fadeIn .4s both;
 }
 .lightbox[hidden] { display: none; }
@@ -1226,7 +1226,7 @@ body.is-open .hero__scroll { animation: fadeIn 1.5s 2.4s both; }
   padding: 0;
   border: 1px solid rgba(212, 180, 119, .6);
   border-radius: 50%;
-  background: rgba(7, 29, 24, .7);
+  background: rgba(7, 51, 38, .7);
   color: var(--gold);
   font-size: 28px;
   line-height: 1;
