@@ -862,7 +862,7 @@ body.is-open .hero__scroll { animation: fadeIn 1.5s 2.4s both; }
   margin: 0 auto;
 }
 @media (min-width: 820px) {
-  .events__grid { grid-template-columns: 1fr 1fr; gap: 36px; }
+  .events__grid { grid-template-columns: repeat(auto-fit, minmax(0, 470px)); justify-content: center; gap: 36px; }
 }
 
 .event {
