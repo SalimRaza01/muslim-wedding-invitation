@@ -495,6 +495,22 @@
     };
   }
 
+  /* ───────────── Scroll cue ───────────── */
+  function scrollCue() {
+    const cue = $("#scrollCue");
+    const hide = () => {
+      if (scrollY < 60) return;
+      cue.classList.add("is-gone");
+      removeEventListener("scroll", hide);
+      setTimeout(() => cue.remove(), 900);
+    };
+    setTimeout(() => {
+      if (scrollY >= 60) return cue.remove();
+      cue.classList.add("is-visible");
+      addEventListener("scroll", hide, { passive: true });
+    }, reduceMotion ? 0 : 2200);
+  }
+
   /* ───────────── Opening: rosette whirl, then portal ───────────── */
   const opening = $("#opening");
   const main = $("#main");
@@ -518,6 +534,7 @@
       opening.classList.add("is-portal");
       music.show();
       $$(".reveal").forEach((el) => io.observe(el));
+      scrollCue();
     }, whirl);
 
     setTimeout(() => {

@@ -501,6 +501,22 @@
     };
   }
 
+  /* ───────────── Scroll cue ───────────── */
+  function scrollCue() {
+    const cue = $("#scrollCue");
+    const hide = () => {
+      if (scrollY < 60) return;
+      cue.classList.add("is-gone");
+      removeEventListener("scroll", hide);
+      setTimeout(() => cue.remove(), 900);
+    };
+    setTimeout(() => {
+      if (scrollY >= 60) return cue.remove();
+      cue.classList.add("is-visible");
+      addEventListener("scroll", hide, { passive: true });
+    }, reduceMotion ? 0 : 1600);
+  }
+
   /* ───────────── Opening: the doors ───────────── */
   const gate = $("#gate");
   const main = $("#main");
@@ -519,6 +535,7 @@
       music.show();
       window.scrollTo(0, 0);
       $$(".reveal").forEach((el) => io.observe(el));
+      scrollCue();
     }, wait);
 
     setTimeout(() => gate.remove(), wait + 1100);

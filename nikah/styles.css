@@ -566,6 +566,83 @@ body.is-open .hero__names { animation-delay: .8s; }
 body.is-open .dateband { animation-delay: 1s; }
 body.is-open .hero__meta { animation-delay: 1.15s; }
 
+/* Scroll cue: floats above the music pill until the guest starts scrolling */
+.scroll-cue {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 76px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px 10px;
+  border: 1px solid rgba(201, 140, 122, .55);
+  border-radius: 999px;
+  background: rgba(251, 244, 240, .82);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 26px rgba(58, 15, 30, .15);
+  color: var(--maroon);
+  text-decoration: none;
+  opacity: 0;
+  transform: translate(-50%, 16px);
+  pointer-events: none;
+  transition: opacity .8s var(--ease), transform .8s var(--ease);
+}
+.scroll-cue.is-visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.scroll-cue.is-visible.is-gone { opacity: 0; transform: translate(-50%, 16px); pointer-events: none; }
+
+.scroll-cue__mouse {
+  position: relative;
+  width: 20px;
+  height: 31px;
+  border: 1.5px solid var(--rose-dark);
+  border-radius: 12px;
+}
+.scroll-cue__mouse span {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--maroon);
+  animation: wheel 1.8s ease-in-out infinite;
+}
+@keyframes wheel {
+  0% { transform: translateY(0); opacity: 0; }
+  25% { opacity: 1; }
+  80%, 100% { transform: translateY(11px); opacity: 0; }
+}
+
+.scroll-cue__text {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.scroll-cue__chev { display: grid; justify-items: center; height: 16px; }
+.scroll-cue__chev i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border-right: 1.5px solid var(--rose-dark);
+  border-bottom: 1.5px solid var(--rose-dark);
+  transform: rotate(45deg);
+  animation: chev 1.8s ease-in-out infinite;
+}
+.scroll-cue__chev i:nth-child(2) { animation-delay: .25s; }
+@keyframes chev {
+  0%, 100% { opacity: .15; transform: translateY(-2px) rotate(45deg); }
+  50% { opacity: 1; transform: translateY(3px) rotate(45deg); }
+}
+
 /* ═════════════════ VERSE / DUA ═════════════════ */
 .verse__text {
   margin: 0 auto 14px;

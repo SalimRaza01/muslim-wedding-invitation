@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/photos/photo-couple.jpg" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body class="is-locked">
 
@@ -137,8 +137,13 @@
         <p class="hero__event"><span>Walima Reception</span></p>
       </div>
 
-      <a class="hero__cue" href="#verse" aria-label="Scroll down"><span></span></a>
     </header>
+
+    <a class="scroll-cue" id="scrollCue" href="#verse" aria-label="Scroll down to view the invitation">
+      <span class="scroll-cue__mouse" aria-hidden="true"><span></span></span>
+      <span class="scroll-cue__text">Scroll down to view</span>
+      <span class="scroll-cue__chev" aria-hidden="true"><i></i><i></i></span>
+    </a>
 
     <!-- VERSE -->
     <section class="sec sec--ivory verse" id="verse">
@@ -312,6 +317,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js?v=5"></script>
-  <script src="main.js?v=4"></script>
+  <script src="main.js?v=6"></script>
 </body>
 </html>
