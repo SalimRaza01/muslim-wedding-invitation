@@ -8,7 +8,7 @@
 window.WEDDING_CONFIG = {
   couple: {
     groom: "Masoom Zaid",
-    bride: "Afreen Khan",
+    bride: "Afreen",
     // Optional. Leave "" to hide. e.g. "Son of Mr. & Mrs. ..."
     groomParents: "",
     brideParents: "",
@@ -76,6 +76,35 @@ window.WEDDING_CONFIG = {
     arabic: "بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
     translation: "May Allah bless you both, shower His blessings upon you, and unite you in goodness.",
   },
+
+  // Family section. Card names come from `couple`; cards appear in `familyOrder`.
+  // Each group is a label plus its members; `note` is an optional relationship detail.
+  familyOrder: ["groom", "bride"],
+  families: {
+    groom: {
+      title: "The Groom's Family",
+      groups: [
+        { label: "Son of", members: [{ name: "Mr. Mohd. Aslam" }] },
+        {
+          label: "Brothers",
+          members: [
+            { name: "Mr. Shadab Ahmad", note: "Elder Brother" },
+            { name: "Mr. Shahddam Hussain" },
+            { name: "Mr. Sarfaraz Ahmad" },
+            { name: "Mr. Salim Raza" },
+          ],
+        },
+      ],
+    },
+    bride: {
+      title: "The Bride's Family",
+      groups: [
+        { label: "Daughter of", members: [{ name: "Mr. Salimuddin Ahmad" }] },
+      ],
+    },
+  },
+  familyBlessing:
+    "With the blessings of our parents and the love of our families, we joyfully invite you to share in the celebration of this blessed occasion.",
 
   // Optional footer line, e.g. "The families of ... & ...". Leave "" to hide.
   hosts: "",

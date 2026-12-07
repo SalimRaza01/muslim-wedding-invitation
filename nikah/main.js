@@ -10,6 +10,7 @@
     "August", "September", "October", "November", "December"];
   const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const pad = (n) => String(n).padStart(2, "0");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   /* ───────────── Date helpers ───────────── */
   function parseMonth(m) {
@@ -28,12 +29,12 @@
   const monthLabel = dateIsSet ? MONTHS[monthIndex] : String(C.date.month);
   const yearLabel = dateIsSet ? String(year) : String(C.date.year);
 
-  if (!dateIsSet) console.warn("[Invitation] Set date.month and date.year in config.js.");
+  const ev = C.events.find((e) => e.id === C.countdownEvent) || C.events[0];
 
-  function eventStart(ev) {
+  function eventStart(e) {
     if (!dateIsSet) return null;
-    const [h, m] = ev.time ? ev.time.split(":").map(Number) : [0, 0];
-    return new Date(`${year}-${pad(monthIndex + 1)}-${pad(ev.day)}T${pad(h)}:${pad(m)}:00${C.timezoneOffset}`);
+    const [h, m] = e.time ? e.time.split(":").map(Number) : [0, 0];
+    return new Date(`${year}-${pad(monthIndex + 1)}-${pad(e.day)}T${pad(h)}:${pad(m)}:00${C.timezoneOffset}`);
   }
 
   function formatTime(t) {
@@ -42,23 +43,24 @@
     return `${((h + 11) % 12) + 1}:${pad(m)} ${h >= 12 ? "PM" : "AM"}`;
   }
 
-  function formatLongDate(day) {
-    if (!dateIsSet) return `${day} ${monthLabel} ${yearLabel}`;
-    const weekday = WEEKDAYS[new Date(Date.UTC(year, monthIndex, day)).getUTCDay()];
-    return `${weekday}, ${day} ${monthLabel} ${yearLabel}`;
-  }
+  const weekday = dateIsSet ? WEEKDAYS[new Date(Date.UTC(year, monthIndex, ev.day)).getUTCDay()] : "";
+  const ordinal = (n) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
+  const longDate = `${weekday ? `${weekday}, ` : ""}${ev.day} ${monthLabel} ${yearLabel}`;
+  const timeLabel = formatTime(ev.time);
+  const names = `${C.couple.bride} & ${C.couple.groom}`;
+  const initial = (s) => (String(s).trim()[0] || "").toUpperCase();
 
-  const days = C.events.map((e) => e.day);
-  const dateRange = `${days.join(" & ")} ${monthLabel} ${yearLabel}`;
-
-  /* ───────────── Bind config to the page ───────────── */
+  /* ───────────── Bind config ───────────── */
   const binds = {
-    groom: C.couple.groom,
     bride: C.couple.bride,
-    groomParents: C.couple.groomParents,
-    brideParents: C.couple.brideParents,
-    namesShort: `${C.couple.bride} & ${C.couple.groom}`,
-    dateRange,
+    groom: C.couple.groom,
+    namesShort: names,
+    initials: `${initial(C.couple.bride)} & ${initial(C.couple.groom)}`,
+    weekday: weekday || "Date",
+    day: ev.day,
+    monthYear: dateIsSet ? `${monthLabel.slice(0, 3)} ${yearLabel}` : `${monthLabel} ${yearLabel}`,
+    time: timeLabel,
+    longDate,
     venueName: C.venue.name,
     venueAddress: C.venue.address,
     verseArabic: C.verse.arabic,
@@ -66,30 +68,69 @@
     verseReference: C.verse.reference,
     duaArabic: C.dua.arabic,
     duaTranslation: `“${C.dua.translation}”`,
+    familyBlessing: C.familyBlessing ? `“${C.familyBlessing}”` : "",
     hosts: C.hosts,
     hashtag: C.hashtag,
   };
   $$("[data-bind]").forEach((el) => { el.textContent = binds[el.dataset.bind] ?? ""; });
   $$("[data-bind-src]").forEach((el) => { el.src = C[el.dataset.bindSrc]; });
 
-  if (!C.couple.groomParents && !C.couple.brideParents) $("#couple").remove();
+  if (!timeLabel) {
+    $("#timeTile").remove();
+  }
+
+  $("#letterText").innerHTML =
+    `With the blessings of Allah&nbsp;ﷻ, we request the honour of your presence and duas at the Nikah of ` +
+    `<b>${esc(C.couple.bride)}</b> &amp; <b>${esc(C.couple.groom)}</b>` +
+    (dateIsSet ? ` on ${esc(weekday)}, the ${ordinal(ev.day)} of ${esc(monthLabel)} ${esc(yearLabel)}` : "") +
+    (timeLabel ? ` at ${esc(timeLabel)}` : "") +
+    `, at ${esc(C.venue.name)}, Gorakhpur.`;
+
+  /* ───────────── Families ───────────── */
+  const familyCard = (side, i) => {
+    const fam = C.families?.[side];
+    if (!fam) return "";
+    const groups = fam.groups.map((g) => `
+      <div class="fam__group">
+        <p class="fam__label">${esc(g.label)}</p>
+        ${g.members.map((m) => `
+          <p class="fam__member">${esc(m.name)}${m.note ? `<span class="fam__note">${esc(m.note)}</span>` : ""}</p>`).join("")}
+      </div>`).join(`<svg class="fam__sep" aria-hidden="true"><use href="#orn" /></svg>`);
+    return `
+      <article class="fam reveal" style="--i:${i}">
+        <div class="fam__head">
+          <div class="band__lattice" aria-hidden="true"></div>
+          <svg class="fam__crescent" aria-hidden="true"><use href="#crescent" /></svg>
+          <p class="fam__title">${esc(fam.title)}</p>
+          <h3 class="fam__name">${esc(C.couple[side])}</h3>
+        </div>
+        <div class="fam__body">${groups}</div>
+      </article>`;
+  };
+  if (C.families) {
+    $("#familyGrid").innerHTML = (C.familyOrder || ["bride", "groom"]).map(familyCard).join("");
+  } else {
+    $("#family").remove();
+  }
 
   /* ───────────── Maps ───────────── */
   const q = encodeURIComponent(C.venue.mapsQuery);
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
   $("#mapFrame").src = `https://www.google.com/maps?q=${q}&output=embed`;
-  $("#mapsBtn").href = mapsUrl;
+  $("#mapsBtn").href = `https://www.google.com/maps/search/?api=1&query=${q}`;
   $("#directionsBtn").href = directionsUrl;
 
   /* ───────────── Calendar ───────────── */
+  const pageUrl = () => location.href.split("#")[0];
   const toUTCStamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const toDateStamp = (day, offset = 0) => {
     const d = new Date(Date.UTC(year, monthIndex, day + offset));
     return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`;
   };
+  const venueLine = `${C.venue.name}, ${C.venue.address}`;
+  const calTitle = `${ev.title} · ${names}`;
 
-  function calendarRange(ev) {
+  function calendarRange() {
     if (ev.time) {
       const start = eventStart(ev);
       const end = new Date(start.getTime() + (ev.durationHours || 2) * 3600e3);
@@ -98,153 +139,130 @@
     return { allDay: true, start: toDateStamp(ev.day), end: toDateStamp(ev.day, 1) };
   }
 
-  const eventTitle = (ev) => `${ev.title} · ${C.couple.bride} & ${C.couple.groom}`;
-  const venueLine = `${C.venue.name}, ${C.venue.address}`;
+  if (dateIsSet) {
+    const r = calendarRange();
+    $("#gcalBtn").href = `https://calendar.google.com/calendar/render?${new URLSearchParams({
+      action: "TEMPLATE", text: calTitle, dates: `${r.start}/${r.end}`,
+      details: `You are cordially invited. ${pageUrl()}`, location: venueLine,
+    })}`;
 
-  function googleCalendarUrl(ev) {
-    const r = calendarRange(ev);
-    const params = new URLSearchParams({
-      action: "TEMPLATE",
-      text: eventTitle(ev),
-      dates: `${r.start}/${r.end}`,
-      details: `You are cordially invited. ${location.href.split("#")[0]}`,
-      location: venueLine,
+    $("#icsBtn").addEventListener("click", () => {
+      const e = (s) => s.replace(/[\\,;]/g, (c) => `\\${c}`);
+      const dt = r.allDay
+        ? [`DTSTART;VALUE=DATE:${r.start}`, `DTEND;VALUE=DATE:${r.end}`]
+        : [`DTSTART:${r.start}`, `DTEND:${r.end}`];
+      const ics = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nikah Invitation//EN", "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT", `UID:${ev.id}-${r.start}@nikah-invitation`, `DTSTAMP:${toUTCStamp(new Date())}`,
+        ...dt, `SUMMARY:${e(calTitle)}`, `LOCATION:${e(venueLine)}`, "DESCRIPTION:You are cordially invited.",
+        "END:VEVENT", "END:VCALENDAR",
+      ].join("\r\n");
+      const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+      const a = Object.assign(document.createElement("a"), { href: url, download: `${ev.id}.ics` });
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
     });
-    return `https://calendar.google.com/calendar/render?${params}`;
+  } else {
+    $("#calendarActions").remove();
   }
 
-  function downloadIcs(ev) {
-    const r = calendarRange(ev);
-    const esc = (s) => s.replace(/[\\,;]/g, (c) => `\\${c}`);
-    const dt = r.allDay
-      ? [`DTSTART;VALUE=DATE:${r.start}`, `DTEND;VALUE=DATE:${r.end}`]
-      : [`DTSTART:${r.start}`, `DTEND:${r.end}`];
-    const ics = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wedding Invitation//EN", "CALSCALE:GREGORIAN",
-      "BEGIN:VEVENT",
-      `UID:${ev.id}-${r.start}@wedding-invitation`,
-      `DTSTAMP:${toUTCStamp(new Date())}`,
-      ...dt,
-      `SUMMARY:${esc(eventTitle(ev))}`,
-      `LOCATION:${esc(venueLine)}`,
-      `DESCRIPTION:${esc("You are cordially invited.")}`,
-      "END:VEVENT", "END:VCALENDAR",
-    ].join("\r\n");
-    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: `${ev.id}.ics` });
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  /* ───────────── Countdown rings ───────────── */
+  const CIRC = 282.74;
+  const rings = Object.fromEntries($$(".ring").map((el) => [el.dataset.unit, {
+    num: $("strong", el), bar: $(".ring__bar", el),
+  }]));
+  const target = eventStart(ev);
+  $("#countdownLabel").textContent = "Counting the moments";
+  $(".countdown .title").textContent = `Until the ${ev.title}`;
+
+  function setRing(unit, value, max) {
+    rings[unit].num.textContent = pad(value);
+    rings[unit].bar.style.strokeDashoffset = CIRC * (1 - Math.min(value, max) / max);
   }
-
-  /* ───────────── Events ───────────── */
-  const ICONS = {
-    date: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
-    time: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-    venue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
-  };
-
-  const row = (icon, label, value) => `
-    <div class="event__row">
-      <span class="event__icon" aria-hidden="true">${ICONS[icon]}</span>
-      <span><span class="event__label">${label}</span><span class="event__value">${value}</span></span>
-    </div>`;
-
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-
-  $("#eventsGrid").innerHTML = C.events.map((ev, i) => `
-    <article class="event reveal" style="--i:${i}">
-      <div class="pattern-overlay" aria-hidden="true"></div>
-      ${C.events.length > 1 ? `<p class="event__num">Event ${esc(ev.number)}</p>` : ""}
-      <p class="event__arabic" lang="ar" dir="rtl">${esc(ev.arabic)}</p>
-      <h3 class="event__title">${esc(ev.title)}</h3>
-      <p class="event__subtitle">${esc(ev.subtitle)}</p>
-      <svg class="divider" aria-hidden="true"><use href="#divider" /></svg>
-      <div class="event__details">
-        ${row("date", "Date", esc(formatLongDate(ev.day)))}
-        ${ev.time ? row("time", "Time", esc(formatTime(ev.time))) : ""}
-        ${row("venue", "Venue", `${esc(C.venue.name)}<br />Vijay Chowk, Gorakhpur`)}
-      </div>
-      ${dateIsSet ? `
-        <p class="event__cal-label">Save to calendar</p>
-        <div class="event__actions">
-          <a class="btn btn--gold" href="${googleCalendarUrl(ev)}" target="_blank" rel="noopener">Google</a>
-          <button class="btn btn--gold" type="button" data-ics="${i}">Apple / Outlook</button>
-        </div>` : ""}
-      <a class="event__link" href="${directionsUrl}" target="_blank" rel="noopener">Get directions →</a>
-    </article>`).join("");
-
-  $$("[data-ics]").forEach((b) => b.addEventListener("click", () => downloadIcs(C.events[b.dataset.ics])));
-
-  /* ───────────── Countdown ───────────── */
-  const target = C.events.find((e) => e.id === C.countdownEvent) || C.events[0];
-  const targetDate = eventStart(target);
-  const nums = Object.fromEntries($$("[data-unit]").map((el) => [el.dataset.unit, el]));
-  $("#countdownLabel").textContent = `Counting down to the ${target.title}`;
 
   function tick() {
-    if (!targetDate) {
+    if (!target) {
       $("#countdownNote").textContent = "The date will be announced soon, In shaa Allah.";
       return false;
     }
-    const diff = targetDate.getTime() - Date.now();
+    const diff = target.getTime() - Date.now();
     if (diff <= 0) {
-      Object.values(nums).forEach((el) => { el.textContent = "00"; });
-      $("#countdownNote").textContent = "Alhamdulillah — the celebration has begun.";
+      ["days", "hours", "minutes", "seconds"].forEach((u) => setRing(u, 0, 1));
+      $("#countdownNote").textContent = "Alhamdulillah — the Nikah has begun.";
       return false;
     }
     const s = Math.floor(diff / 1000);
-    nums.days.textContent = pad(Math.floor(s / 86400));
-    nums.hours.textContent = pad(Math.floor((s % 86400) / 3600));
-    nums.minutes.textContent = pad(Math.floor((s % 3600) / 60));
-    nums.seconds.textContent = pad(s % 60);
+    setRing("days", Math.floor(s / 86400), 30);
+    setRing("hours", Math.floor((s % 86400) / 3600), 24);
+    setRing("minutes", Math.floor((s % 3600) / 60), 60);
+    setRing("seconds", s % 60, 60);
     return true;
   }
   if (tick()) {
     const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
   }
 
-  /* ───────────── Gallery + lightbox ───────────── */
-  const grid = $("#galleryGrid");
-  grid.innerHTML = C.gallery.map((p, i) => `
-    <button class="gallery__item reveal" type="button" data-index="${i}" style="--i:${i}" aria-label="View photo: ${esc(p.alt)}">
-      <img src="${esc(p.src)}" alt="${esc(p.alt)}" loading="lazy" decoding="async" />
+  /* ───────────── Carousel + lightbox ───────────── */
+  const carousel = $("#carousel");
+  const dots = $("#dots");
+  carousel.innerHTML = C.gallery.map((p, i) => `
+    <button class="slide" type="button" data-index="${i}" aria-label="View photo: ${esc(p.alt)}">
+      <span class="slide__img"><img src="${esc(p.src)}" alt="${esc(p.alt)}" loading="lazy" decoding="async" /></span>
+      <svg class="slide__line" aria-hidden="true"><use href="#arch-line" /></svg>
     </button>`).join("");
+  dots.innerHTML = C.gallery.map(() => "<i></i>").join("");
 
-  $$(".gallery__item img", grid).forEach((img) => {
-    const classify = () => {
-      img.parentElement.classList.add(img.naturalWidth > img.naturalHeight ? "gallery__item--wide" : "gallery__item--tall");
-    };
-    img.complete && img.naturalWidth ? classify() : img.addEventListener("load", classify, { once: true });
-  });
+  const slides = $$(".slide", carousel);
+  function setActive(i) {
+    slides.forEach((s, k) => s.classList.toggle("is-active", k === i));
+    $$("i", dots).forEach((d, k) => d.classList.toggle("is-active", k === i));
+  }
+  setActive(0);
+  let scrollRaf = 0;
+  carousel.addEventListener("scroll", () => {
+    cancelAnimationFrame(scrollRaf);
+    scrollRaf = requestAnimationFrame(() => {
+      const mid = carousel.scrollLeft + carousel.clientWidth / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      slides.forEach((s, k) => {
+        const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid);
+        if (d < bestDist) { bestDist = d; best = k; }
+      });
+      setActive(best);
+    });
+  }, { passive: true });
 
   const lb = $("#lightbox");
   const lbImg = $(".lightbox__img", lb);
   let lbIndex = 0;
   let lastFocus = null;
-
-  function showPhoto(i) {
+  const showPhoto = (i) => {
     lbIndex = (i + C.gallery.length) % C.gallery.length;
     lbImg.src = C.gallery[lbIndex].src;
     lbImg.alt = C.gallery[lbIndex].alt;
-  }
-  function openLightbox(i) {
+  };
+  const closeLightbox = () => {
+    lb.hidden = true;
+    document.body.style.overflow = "";
+    lastFocus?.focus();
+  };
+
+  carousel.addEventListener("click", (e) => {
+    const slide = e.target.closest(".slide");
+    if (!slide) return;
+    const i = Number(slide.dataset.index);
+    if (!slide.classList.contains("is-active")) {
+      slide.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      return;
+    }
     lastFocus = document.activeElement;
     showPhoto(i);
     lb.hidden = false;
     document.body.style.overflow = "hidden";
     $(".lightbox__close", lb).focus();
-  }
-  function closeLightbox() {
-    lb.hidden = true;
-    document.body.style.overflow = "";
-    lastFocus?.focus();
-  }
-
-  grid.addEventListener("click", (e) => {
-    const item = e.target.closest(".gallery__item");
-    if (item) openLightbox(Number(item.dataset.index));
   });
   $(".lightbox__close", lb).addEventListener("click", closeLightbox);
   $(".lightbox__nav--prev", lb).addEventListener("click", () => showPhoto(lbIndex - 1));
@@ -256,7 +274,6 @@
     if (e.key === "ArrowLeft") showPhoto(lbIndex - 1);
     if (e.key === "ArrowRight") showPhoto(lbIndex + 1);
   });
-
   let touchX = null;
   lb.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener("touchend", (e) => {
@@ -267,24 +284,18 @@
   });
 
   /* ───────────── Share ───────────── */
-  const pageUrl = () => location.href.split("#")[0];
-  function shareMessage() {
-    const lines = C.events.map((ev) =>
-      `• ${ev.title}: ${formatLongDate(ev.day)}${ev.time ? `, ${formatTime(ev.time)}` : ""}`);
-    return [
+  $("#whatsappBtn").addEventListener("click", (e) => {
+    const msg = [
       "Assalamu Alaikum 🌙",
       "",
-      `With the blessings of Allah, you are cordially invited to the Nikah of ${C.couple.bride} & ${C.couple.groom}.`,
+      `With the blessings of Allah, you are cordially invited to the Nikah of ${names}.`,
       "",
-      ...lines,
+      `• ${ev.title}: ${longDate}${timeLabel ? `, ${timeLabel}` : ""}`,
       `📍 ${C.venue.name}, Vijay Chowk, Gorakhpur`,
       "",
       `Open the invitation: ${pageUrl()}`,
     ].join("\n");
-  }
-
-  $("#whatsappBtn").addEventListener("click", (e) => {
-    e.currentTarget.href = `https://wa.me/?text=${encodeURIComponent(shareMessage())}`;
+    e.currentTarget.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   });
 
   function toast(msg) {
@@ -294,7 +305,6 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => t.classList.remove("is-visible"), 2200);
   }
-
   $("#copyBtn").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(pageUrl());
@@ -321,6 +331,7 @@
   /* ───────────── Music ───────────── */
   const music = (() => {
     const btn = $("#musicBtn");
+    const label = $(".music__label", btn);
     const audio = new Audio();
     audio.loop = true;
     audio.preload = "auto";
@@ -339,6 +350,7 @@
       btn.classList.toggle("is-playing", on);
       btn.setAttribute("aria-pressed", String(on));
       btn.setAttribute("aria-label", on ? "Pause music" : "Play music");
+      label.textContent = on ? "Music on" : "Music off";
     }
 
     function startAmbient() {
@@ -396,36 +408,28 @@
     const master = ctx.createGain();
     master.gain.value = 0;
     master.connect(ctx.destination);
-
     const reverb = ctx.createConvolver();
-    const wet = ctx.createGain();
-    const padFilter = ctx.createBiquadFilter();
-    const padGain = ctx.createGain();
     let built = false;
 
     function build() {
       built = true;
-      buildReverb();
-      buildPad();
-    }
-
-    function buildReverb() {
-    const len = ctx.sampleRate * 4.5;
-    const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) {
-      const data = impulse.getChannelData(c);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
-    }
+      const len = ctx.sampleRate * 4.5;
+      const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const data = impulse.getChannelData(c);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      }
       reverb.buffer = impulse;
+      const wet = ctx.createGain();
       wet.gain.value = 0.7;
       reverb.connect(wet).connect(master);
-    }
 
-    function buildPad() {
-      padFilter.type = "lowpass";
-      padFilter.frequency.value = 700;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 700;
+      const padGain = ctx.createGain();
       padGain.gain.value = 0.05;
-      padFilter.connect(padGain);
+      filter.connect(padGain);
       padGain.connect(master);
       padGain.connect(reverb);
 
@@ -442,7 +446,7 @@
           const lfoGain = ctx.createGain();
           lfoGain.gain.value = 0.25;
           lfo.connect(lfoGain).connect(g.gain);
-          o.connect(g).connect(padFilter);
+          o.connect(g).connect(filter);
           o.start();
           lfo.start();
         });
@@ -452,6 +456,7 @@
     const scale = [293.66, 311.13, 369.99, 392, 440, 466.16, 523.25, 587.33];
     let idx = 4;
     let timer = null;
+    let suspendTimer = null;
 
     function chime() {
       idx = Math.min(scale.length - 1, Math.max(0, idx + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
@@ -472,8 +477,6 @@
       });
       timer = setTimeout(chime, 1300 + Math.random() * 1700);
     }
-
-    let suspendTimer = null;
 
     return {
       play() {
@@ -498,71 +501,81 @@
     };
   }
 
-  /* ───────────── Opening sequence ───────────── */
-  const opening = $("#opening");
+  /* ───────────── Opening: the doors ───────────── */
+  const gate = $("#gate");
   const main = $("#main");
 
   $("#openBtn").addEventListener("click", () => {
     music.start();
-    opening.classList.add("is-opening");
-    const wait = reduceMotion ? 200 : 2500;
+    gate.classList.add("is-opening");
+    const wait = reduceMotion ? 200 : 2700;
 
     setTimeout(() => {
       document.body.classList.remove("is-locked");
       document.body.classList.add("is-open");
       main.removeAttribute("aria-hidden");
       main.inert = false;
-      opening.classList.add("is-done");
+      gate.classList.add("is-done");
       music.show();
       window.scrollTo(0, 0);
       $$(".reveal").forEach((el) => io.observe(el));
     }, wait);
 
-    setTimeout(() => opening.remove(), wait + 1200);
+    setTimeout(() => gate.remove(), wait + 1100);
   }, { once: true });
 
-  /* ───────────── Light particles ───────────── */
-  (function particles() {
+  /* ───────────── Falling rose petals ───────────── */
+  (function petals() {
     if (reduceMotion) return;
-    const canvas = $("#particles");
+    const canvas = $("#petals");
     const ctx = canvas.getContext("2d");
+    const COLORS = ["201, 140, 122", "235, 195, 179", "158, 95, 80", "246, 220, 207"];
     let w, h, dpr, list = [];
+
+    function spawn(anywhere) {
+      return {
+        x: Math.random() * w,
+        y: anywhere ? Math.random() * h : -20 * dpr,
+        size: (Math.random() * 5 + 5) * dpr,
+        vy: (Math.random() * 0.35 + 0.25) * dpr,
+        sway: Math.random() * 0.8 + 0.3,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.02,
+        p: Math.random() * Math.PI * 2,
+        flip: Math.random() * Math.PI * 2,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        a: Math.random() * 0.35 + 0.4,
+      };
+    }
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = canvas.width = innerWidth * dpr;
       h = canvas.height = innerHeight * dpr;
-      const count = innerWidth < 640 ? 34 : 60;
-      list = Array.from({ length: count }, () => spawn(true));
-    }
-
-    function spawn(anywhere) {
-      return {
-        x: Math.random() * w,
-        y: anywhere ? Math.random() * h : h + 10,
-        r: (Math.random() * 1.6 + 0.4) * dpr,
-        vy: -(Math.random() * 0.25 + 0.08) * dpr,
-        vx: (Math.random() - 0.5) * 0.12 * dpr,
-        a: Math.random() * 0.5 + 0.2,
-        p: Math.random() * Math.PI * 2,
-      };
+      list = Array.from({ length: innerWidth < 640 ? 14 : 24 }, () => spawn(true));
     }
 
     function frame() {
       ctx.clearRect(0, 0, w, h);
       for (let i = 0; i < list.length; i++) {
         const s = list[i];
-        s.x += s.vx + Math.sin((s.p += 0.01)) * 0.15 * dpr;
+        s.p += 0.012;
+        s.flip += 0.03;
+        s.x += Math.sin(s.p) * s.sway * dpr;
         s.y += s.vy;
-        if (s.y < -10) list[i] = spawn(false);
-        const alpha = s.a * (0.6 + 0.4 * Math.sin(s.p * 2));
-        const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 4);
-        g.addColorStop(0, `rgba(250, 225, 212, ${alpha})`);
-        g.addColorStop(1, "rgba(217, 168, 143, 0)");
-        ctx.fillStyle = g;
+        s.rot += s.vr;
+        if (s.y > h + 20 * dpr) list[i] = spawn(false);
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.rot);
+        ctx.scale(1, Math.abs(Math.cos(s.flip)) * 0.7 + 0.3);
+        ctx.fillStyle = `rgba(${s.color}, ${s.a})`;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r * 4, 0, Math.PI * 2);
+        ctx.moveTo(0, -s.size);
+        ctx.bezierCurveTo(s.size * 0.9, -s.size * 0.6, s.size * 0.7, s.size * 0.7, 0, s.size);
+        ctx.bezierCurveTo(-s.size * 0.7, s.size * 0.7, -s.size * 0.9, -s.size * 0.6, 0, -s.size);
         ctx.fill();
+        ctx.restore();
       }
       requestAnimationFrame(frame);
     }

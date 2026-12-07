@@ -73,6 +73,27 @@ window.WEDDING_CONFIG = {
     translation: "May Allah bless you both, shower His blessings upon you, and unite you in goodness.",
   },
 
+  // Family section. Card names come from `couple`; cards appear in `familyOrder`.
+  // The Nikah invitation shows the bride's father and brother, and the groom's father.
+  familyOrder: ["bride", "groom"],
+  families: {
+    bride: {
+      title: "The Bride's Family",
+      groups: [
+        { label: "Daughter of", members: [{ name: "Mr. Salimuddin Ahmad" }] },
+        { label: "Brother", members: [{ name: "Mr. Anas Khan" }] },
+      ],
+    },
+    groom: {
+      title: "The Groom's Family",
+      groups: [
+        { label: "Son of", members: [{ name: "Mr. Mohd. Aslam" }] },
+      ],
+    },
+  },
+  familyBlessing:
+    "With the blessings of our parents and the love of our families, we joyfully invite you to share in the celebration of this blessed occasion.",
+
   hosts: "",
   hashtag: "",
 };
