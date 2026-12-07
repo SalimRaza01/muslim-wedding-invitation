@@ -88,8 +88,8 @@ window.WEDDING_CONFIG = {
         {
           label: "Brothers",
           members: [
-            { name: "Mr. Shadab Ahmad", note: "Elder Brother" },
-            { name: "Mr. Shahddam Hussain" },
+            { name: "Mr. Shadab Ahmad" },
+            { name: "Mr. Shaddam Hussain" },
             { name: "Mr. Sarfaraz Ahmad" },
             { name: "Mr. Salim Raza" },
           ],
