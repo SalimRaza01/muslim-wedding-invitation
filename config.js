@@ -27,7 +27,7 @@ window.WEDDING_CONFIG = {
     {
       id: "walima",
       number: "01",
-      title: "Walima",
+      title: "Dawat-e-Walima",
       subtitle: "Wedding Reception",
       arabic: "وَلِيمَة",
       day: 20,
@@ -89,7 +89,7 @@ window.WEDDING_CONFIG = {
           label: "Brothers",
           members: [
             { name: "Mr. Shadab Ahmad" },
-            { name: "Mr. Shaddam Hussain" },
+            { name: "Mr. Saddam Hussain" },
             { name: "Mr. Sarfaraz Ahmad" },
             { name: "Mr. Salim Raza" },
           ],
